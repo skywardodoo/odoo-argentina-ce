@@ -179,7 +179,7 @@ class AfipwsCertificateAlias(models.Model):
             req.get_subject().O = self.company_id.name.encode("ascii", "ignore")
             req.get_subject().OU = self.department.encode("ascii", "ignore")
             req.get_subject().CN = self.common_name.encode("ascii", "ignore")
-            req.get_subject().serialNumber = "CUIT %s" % self.cuit.encode("ascii", "ignore")
+            req.get_subject().serialNumber = "CUIT %s" % self.cuit
             k = crypto.load_privatekey(crypto.FILETYPE_PEM, self.key)
             self.key = crypto.dump_privatekey(crypto.FILETYPE_PEM, k)
             req.set_pubkey(k)
