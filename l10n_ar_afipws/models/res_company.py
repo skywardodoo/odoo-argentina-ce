@@ -35,8 +35,13 @@ class ResCompany(models.Model):
     )
 
     @api.model
-    def _get_environment_type(self):
+    def _get_afipws_environment_type(self):
         """
+        Renamed from _get_environment_type: Odoo's l10n_ar_edi defines a method
+        with that name that returns the invoicing environment ("testing" /
+        "production"), which this module does not understand ("homologation").
+        Keeping a separate name lets both coexist without touching invoicing.
+
         Function to define homologation/production environment
         First it search for a paramter "afip.ws.env.type" if exists and:
         * is production --> production
@@ -127,7 +132,7 @@ class ResCompany(models.Model):
         self.ensure_one()
         _logger.info("Getting connection for company %s and ws %s" % (self.name, afip_ws))
         now = fields.Datetime.now()
-        environment_type = self._get_environment_type()
+        environment_type = self._get_afipws_environment_type()
 
         connection = self.connection_ids.search(
             [
