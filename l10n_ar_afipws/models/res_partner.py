@@ -98,9 +98,9 @@ class ResPartner(models.Model):
         company = self.env.user.company_id
         env_type = company._get_afipws_environment_type()
         try:
-            certificate = company.get_key_and_certificate(company._get_afipws_environment_type())
+            certificate = company._get_key_and_certificate(company._get_afipws_environment_type())
         except Exception:
-            certificate = self.env["afipws.certificate"].search(
+            certificate = self.env["afipws.certificate"].sudo().search(
                 [
                     ("alias_id.type", "=", env_type),
                     ("state", "=", "confirmed"),

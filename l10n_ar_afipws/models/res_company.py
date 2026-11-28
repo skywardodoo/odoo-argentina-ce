@@ -32,6 +32,7 @@ class ResCompany(models.Model):
         "company_id",
         "Connections",
         auto_join=True,
+        groups="base.group_system",
     )
 
     @api.model
@@ -65,7 +66,7 @@ class ResCompany(models.Model):
         _logger.info("Running arg electronic invoice on %s mode" % environment_type)
         return environment_type
 
-    def get_key_and_certificate(self, environment_type):
+    def _get_key_and_certificate(self, environment_type):
         """
         Funcion que busca para el environment_type definido,
         una clave y un certificado en los siguientes lugares y segun estas
@@ -77,7 +78,7 @@ class ResCompany(models.Model):
         pkey = False
         cert = False
         msg = False
-        certificate = self.env["afipws.certificate"].search(
+        certificate = self.env["afipws.certificate"].sudo().search(
             [
                 ("alias_id.company_id", "=", self.id),
                 ("alias_id.type", "=", environment_type),
@@ -134,7 +135,7 @@ class ResCompany(models.Model):
         now = fields.Datetime.now()
         environment_type = self._get_afipws_environment_type()
 
-        connection = self.connection_ids.search(
+        connection = self.sudo().connection_ids.search(
             [
                 ("type", "=", environment_type),
                 ("generationtime", "<=", now),
@@ -160,7 +161,7 @@ class ResCompany(models.Model):
             "%s" % (self.name, environment_type, afip_ws)
         )
         login_url = self.env["afipws.connection"].get_afip_login_url(environment_type)
-        pkey, cert = self.get_key_and_certificate(environment_type)
+        pkey, cert = self._get_key_and_certificate(environment_type)
         # because pyafipws wsaa loos for "BEGIN RSA PRIVATE KEY" we change key
         if pkey.startswith("-----BEGIN PRIVATE KEY-----"):
             pkey = pkey.replace(" PRIVATE KEY", " RSA PRIVATE KEY")
@@ -181,7 +182,7 @@ class ResCompany(models.Model):
         )
 
         _logger.info("Successful Connection to AFIP.")
-        return self.connection_ids.create(auth_data)
+        return self.sudo().connection_ids.create(auth_data)
 
     @api.model
     def authenticate(
