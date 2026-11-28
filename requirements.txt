@@ -1,9 +1,7 @@
-# M2Crypto is intentionally not listed: it needs swig and OpenSSL headers to
-# build (it breaks the Odoo.sh pip step). pyafipws signs through the openssl
-# command line when it is missing.
+# pyafipws is bundled in l10n_ar_afipws/vendor (see its README.txt): installing it
+# from pip pulls Pillow, cryptography, dbf, fpdf... and breaks the Odoo.sh pip step.
+# Only pure-python packages are listed here. OpenSSL/cryptography come with Odoo.
 setuptools
 future
-pyOpenSSL
 httplib2>=0.7
-pysimplesoap~=1.8.22
-git+https://github.com/reingart/pyafipws.git@main
+pysimplesoap==1.8.22
